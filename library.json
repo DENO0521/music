@@ -1,0 +1,10 @@
+---
+layout: null
+---
+{
+"repo": {{ site.github.repository_nwo | default: "" | jsonify }},
+"branch": {{ site.github.source.branch | default: "main" | jsonify }},
+"files": [
+{% for f in site.static_files %}{{ f.path | jsonify }}{% unless forloop.last %},{% endunless %}
+{% endfor %}]
+}
