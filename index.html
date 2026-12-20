@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071730">
+<meta name="description" content="夜间电台 · 从一张旧车票到清晨的站台。听完整专辑《夜间换乘》，把喜欢的歌分享给朋友。">
+<title>夜间电台 · NIGHT TRANSFER</title>
+<style>
+:root{color-scheme:dark;--base:#07152a;--fg:#fff5d5;--sea:#69f7d8;--red:#ff633b;--dim:#a0b4cb;--rule:#ffffff24}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 70% 80% at 20% 35%,#103960 0%,transparent 80%),var(--base);min-height:100vh;color:var(--fg);font:15px/1.45 'Segoe UI','Microsoft Yahei',sans-serif}
+main{width:min(1120px,92%);margin:auto;padding:4.5vh 0}
+header,footer,.tags,.transport,.stamp,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:16px 0;border-block:1px solid var(--rule)}
+header{border-top:0}
+footer{border-bottom:0;color:var(--dim);font-size:12px;margin-top:28px}
+header b{display:flex;align-items:center;gap:12px;letter-spacing:.12em;font-size:14px}
+.stop{background:var(--red);border:3px solid var(--fg);border-radius:50%;width:17px;height:17px;display:inline-block;box-shadow:0 0 0 2px var(--red)}
+.small{font:600 12px/1.5 'Consolas',monospace;letter-spacing:.10em;color:var(--dim)}
+article{display:grid;grid-template-columns:44fr 52fr;align-items:start;gap:6%;padding-top:36px}
+aside{min-width:0}
+.cover{display:block;width:100%;aspect-ratio:1;box-shadow:0 20px 60px #04102490}
+h1{font-family:Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1.06;font-size:clamp(37px,5.6vw,72px);letter-spacing:.005em;margin:0;transform:skew(-7deg);transform-origin:bottom left}
+h2{font-size:21px;margin:0;line-height:1.25}
+.tags{color:var(--sea);margin:9px 0 18px;justify-content:start;flex-wrap:wrap;gap:9px;letter-spacing:.05em;font-size:13px}
+.tags i{height:3px;width:3px;border-radius:50%;background:currentColor}
+p{margin:0}
+button,a{color:inherit;cursor:pointer;background:none;text-decoration:none;border:0;font:inherit;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+button:hover,a:hover{color:var(--sea)}
+button svg{width:21px;height:21px;fill:currentColor;display:block}
+#list{border-top:1px solid var(--rule)}
+.song{width:100%;display:grid;grid-template-columns:24px 12px 1fr 34px 49px;align-items:center;gap:12px;text-align:left;padding:14px 4px;border-bottom:1px solid var(--rule);position:relative}
+.song .station{border:2px solid #83a4c3;width:10px;height:10px;display:block;border-radius:50%;background:var(--base);position:relative}
+.song:before{content:'';position:absolute;left:44px;top:0;bottom:0;border-left:2px solid #385472}
+.song:first-child:before{top:50%}
+.song:last-child:before{bottom:50%}
+.song .songname{font-size:17px;font-weight:650;line-height:1.25}
+.song .cn{font-size:12px;color:var(--dim);margin-top:4px;display:block}
+.song .no,.bpm,.time{font:14px/1.2 Consolas,monospace;color:var(--dim)}
+.bpm{text-align:right;font-size:12px}
+.time{text-align:right}
+.song[aria-current=true]{color:var(--sea)}
+.song[aria-current=true] .no{color:var(--red);font-weight:800}
+.song[aria-current=true] .station{background:var(--red);border:2px solid var(--fg);box-shadow:0 0 0 3px var(--red)}
+.song:hover{background:#6effea09}
+.stamp{margin:21px 0 15px}
+#now{min-width:0}
+#info{color:var(--dim);font-size:13px;margin-top:5px}
+.transport{gap:8px}
+.transport button{display:grid;place-items:center;min-height:40px;min-width:35px}
+#play{background:var(--red);border-radius:50%;color:#07152a;width:52px;height:52px}
+#play:hover{background:var(--sea)}
+.wave{position:relative;height:54px}
+canvas{display:block;width:100%;height:100%}
+input[type=range]{margin:0;width:100%;height:100%;position:absolute;inset:0;opacity:0;cursor:pointer}
+.wave:focus-within{outline:1px solid var(--sea)}
+.tools{margin-top:9px;font-size:13px;justify-content:flex-start;gap:18px}
+#clock{margin-right:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+#words{position:relative;top:4px}
+dialog{border:1px solid var(--rule);width:min(480px,94%);background:#0b213e;color:var(--fg);max-height:80vh;padding:0}
+dialog::backdrop{background:#020916c9}
+dialog header{background:#0b213e;position:sticky;top:0;padding:16px 24px}
+dialog button{font-size:25px;width:38px}
+#text{white-space:pre-line;line-height:1.9;padding:24px;font-size:17px}
+#text em{font-size:12px;letter-spacing:.1em;color:var(--sea);font-style:normal}
+#hint{color:#ffae96;margin-top:12px}
+@media(max-width:860px){article{grid-template-columns:1fr;gap:28px;padding-top:22px}main{width:min(92%,550px);padding-top:8px}.cover{max-width:400px;margin:auto}h1{font-size:clamp(37px,10vw,56px)}header b{font-size:13px}header .small{font-size:10px}.stamp{margin-top:18px}.transport{gap:2px}.song{padding-block:12px}footer{flex-wrap:wrap}.tools{gap:12px}#play{width:46px;height:46px}h2{font-size:19px}}
+
+[hidden]{display:none!important}
+h1{font-size:clamp(34px,5.1vw,64px);font-weight:700;letter-spacing:-.04em;overflow-wrap:anywhere;margin:7px 0 14px}
+#sub{color:var(--sea)}
+.tags{font:14px/1.5 'Segoe UI','Microsoft Yahei',sans-serif;letter-spacing:.03em;color:#bbcfdf}
+.tags i{background:var(--red)}
+.song{padding-block:12px;min-height:60px;grid-template-columns:24px 12px minmax(0,1fr) 68px 43px}
+.songname{overflow-wrap:anywhere}
+.song .bpm{font-size:12px}
+.art{aspect-ratio:1;width:100%;margin:auto}
+.cover{object-fit:cover}
+#defaultArt{display:flex;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle,#fff3cf 0 2%,#ff653a 2.2% 19%,#07152a 19.3% 39%,#ff653a 39.4% 40%,transparent 40.4%),repeating-radial-gradient(#123863,#12264b 5px,#55d7d0 6px)}
+#defaultArt b{font-size:clamp(26px,5vw,54px);letter-spacing:.055em;background:#07152a;padding:8px 18px}
+#defaultArt span{font:700 12px/1.8 Consolas,monospace;letter-spacing:.35em;background:var(--fg);color:var(--base);padding:1px 6px}
+#name{overflow-wrap:anywhere}
+#picker{color:var(--dim);font-size:13px}
+#albums{max-width:min(50vw,280px);padding:7px 10px;border:1px solid #37546f;border-radius:6px;background:#102744;color:var(--fg);font:inherit;cursor:pointer;margin-left:8px}
+#lyric,#share{min-height:36px}
+#hint:empty{display:none}
+.instructions{padding:22px 24px;line-height:1.7;color:#d0dcec}
+.instructions p+p{margin-top:16px}
+.instructions strong{color:var(--sea)}
+#submitLink{display:inline-block;margin-top:20px;padding:12px 18px;border-radius:8px;background:var(--sea);color:#07152a;font-weight:700}
+#upload{padding:8px 0;font-size:13px}
+#hint{font-size:13px}
+#hint.ok{color:var(--sea)}
+#hint input{width:100%;font:inherit;color:var(--fg);background:var(--base);border:1px solid var(--rule);padding:8px}
+@media(min-width:861px){aside{position:sticky;top:18px}main{padding-top:2vh}article{grid-template-columns:minmax(0,44fr) minmax(0,52fr);gap:6%}}
+@media(max-width:860px){.art{max-width:min(76vw,365px,44vh)}article{display:flex;flex-direction:column;gap:16px}aside,section{width:100%}header b .small{display:none}.song{gap:9px;grid-template-columns:24px 12px minmax(0,1fr) 58px 42px}.song:before{left:41px}.song .songname{font-size:16px}h1{font-size:clamp(30px,9vw,50px)}.wave{height:40px}header{padding:10px 0}#picker{font-size:0}#albums{font-size:13px}.tools{margin-top:4px}}
+@media(max-width:380px){.song{grid-template-columns:24px 12px minmax(0,1fr) 42px}.bpm{display:none}.tools{gap:8px}.tools .small{font-size:11px}.stamp{gap:6px}.transport button{min-width:31px}}
+
+
+</style>
+<main>
+  <header>
+    <b><span class="stop"></span>夜间电台 <span class="small">NIGHT RADIO</span></b>
+    <span class="small" id="edition">VOL. 01</span>
+    <label id="picker" hidden>切换专辑 <select id="albums" aria-label="切换专辑"></select></label>
+  </header>
+  <article>
+    <aside>
+      <div class="art"><div id="defaultArt" hidden><b>夜间电台</b><span>NIGHT RADIO</span></div><img class="cover" id="artwork" src="music/Night%20Transfer/cover.png" alt="夜间换乘专辑封面"></div>
+      <div class="stamp">
+        <div id="now" aria-live="polite"><h2 id="name"></h2><div id="info"></div></div>
+        <div class="transport">
+          <button id="prev" aria-label="上一首"><svg viewBox="0 0 24 24"><path d="M5 4h3v16H5zm4 8 11-8v16z"/></svg></button>
+          <button id="play" aria-label="播放"><svg viewBox="0 0 24 24"><path id="icon" d="M6 3v18l15-9z"/></svg></button>
+          <button id="next" aria-label="下一首"><svg viewBox="0 0 24 24"><path d="M16 4h3v16h-3zm-1 8L4 20V4z"/></svg></button>
+        </div>
+      </div>
+      <div class="wave"><canvas id="wave" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度"></div>
+      <div class="tools"><span id="clock" class="small"></span><button id="lyric" hidden>查看歌词</button><button id="share" hidden>分享单曲 ↗</button></div>
+      <p id="hint" role="status"></p>
+    </aside>
+    <section>
+      <div class="small" id="sub">FUTURE HOUSE &nbsp; / &nbsp; 夜间换乘</div>
+      <h1 id="title">NIGHT TRANSFER</h1>
+      <div class="tags" id="details"></div>
+      <div id="list"></div>
+      <noscript>请在浏览器开启 JavaScript 后播放。</noscript>
+    </section>
+  </article>
+  <footer><span id="caption">红线换蓝线，两声铃响，一夜过去。</span><span id="credits">ACE Music V1 Flash</span></footer>
+  <audio id="audio" preload="none"></audio>
+  <dialog id="dialog"><header><h2 id="song"></h2><button id="close" aria-label="关闭歌词">×</button></header><div id="text"></div></dialog>
+  <dialog id="publish">
+    <header><h2>上传新歌</h2><button id="dismiss" aria-label="关闭上传说明">×</button></header>
+    <div class="instructions">
+      <p>使用有仓库写入权限的 GitHub 账号发布。提交后，音频文件和曲名会公开。</p>
+      <p><strong>发单曲</strong><br>把 MP3 文件名改成歌名。上传后，播放器会把它放入「单曲」。</p>
+      <p><strong>发专辑</strong><br>将多首 MP3 放入以专辑名命名的文件夹，可加入一张 cover.png 或 cover.jpg。把整个文件夹拖进上传页。</p>
+      <p id="guide">本机预览模式。网站发布到 GitHub Pages 后，这里会显示仓库上传入口。</p>
+      <a id="submitLink" hidden target="_blank" rel="noopener noreferrer">前往 GitHub 上传 ↗</a>
+    </div>
+  </dialog>
+</main>
+
+<script>
+'use strict';
+const firstRelease=[{"no":"01","title":"Paper Ticket","cn":"纸车票","type":"器乐","lyrics":"","duration":170.32,"bpm":124,"wave":[-31.8,-28.0,-27.0,-26.9,-26.1,-27.1,-25.4,-25.5,-23.9,-24.5,-25.1,-26.6,-25.0,-25.6,-23.9,-23.0,-22.3,-16.2,-14.3,-15.6,-16.0,-16.4,-15.5,-15.6,-15.6,-15.8,-14.6,-13.8,-16.8,-16.6,-15.3,-14.2,-16.0,-23.2,-19.5,-14.2,-13.9,-13.7,-13.7,-13.7,-14.3,-14.2,-13.8,-15.6,-20.3,-20.3,-19.6,-20.2,-20.8,-22.2,-19.4,-19.0,-14.6,-13.8,-13.4,-13.7,-13.9,-13.6,-13.9,-14.3,-13.4,-13.4,-13.2,-13.3,-13.8,-13.9,-13.1,-12.5,-12.8,-12.2,-12.7,-12.9,-12.3,-12.3,-12.6,-12.4,-13.0,-12.8,-13.9,-18.9,-19.6,-18.5,-18.2,-20.5,-20.0,-18.8,-19.4,-12.8,-12.8,-13.0,-12.3,-12.5,-12.3,-12.2,-12.9,-12.8,-12.4,-12.4,-12.3,-12.3,-12.7,-12.3,-12.5,-12.5,-12.6,-12.7,-13.1,-13.2,-12.5,-12.7,-13.2,-13.0,-13.5,-14.8,-16.6,-17.1,-17.2,-17.1,-21.0,-20.4,-22.1,-20.4,-13.4,-12.5,-13.2,-13.4,-13.0,-13.2,-13.5,-13.4,-13.6,-13.3,-12.9,-12.9,-12.8,-12.3,-12.7,-12.9,-12.7,-13.3,-18.6,-20.3,-22.5,-22.0,-20.1,-22.4,-23.2,-22.2,-20.3,-21.5,-19.1,-20.8,-19.3,-21.1,-21.0,-21.3,-19.7,-13.6,-13.5,-13.3,-13.9,-13.6,-13.2,-13.5,-13.5,-13.4,-13.5,-13.9,-13.2,-13.0,-16.7,-17.4,-17.3,-17.2,-14.7,-12.7,-12.6,-12.3,-13.9,-22.0,-21.0,-18.9,-18.1,-14.1,-13.9,-17.1,-18.3,-19.2,-21.1,-29.7,-43.0,-58.9],"path":"music/Night Transfer/01 - Paper Ticket.mp3"},{"no":"02","title":"Borrowed Jacket","cn":"借来的外套","type":"英文人声","lyrics":"I still wear your jacket\n\nI found a ticket in the lining\nFrom a Tuesday back in May\nInk came off against my fingers\nBut the date won't wash away\n\nI could leave it at your door\nI could fold it on the stairs\nEvery time the weather turns\nI reach for something that was yours\n\nI still wear your jacket\nWhen the last train comes\nHands inside the pockets\nWhere you used to put your thumbs\nI still wear your jacket\nOn the long way back\nI keep saying you can have it\nWhen you ask\n\nWhen you ask\nWhen you ask\n\nThere's a lighter with a lighthouse\nAnd a number on the sleeve\nSomeone drew a little arrow\nPointing up the track to me\n\nI could leave it at your door\nI could fold it on the stairs\nEvery time the weather turns\nI reach for something that was yours\n\nI still wear your jacket\nWhen the last train comes\nHands inside the pockets\nWhere you used to put your thumbs\nI still wear your jacket\nOn the long way back\nI keep saying you can have it\nWhen you ask\n\nWhen you ask\nWhen you ask\n\nI still wear your jacket\nYou never ask","duration":191.2,"bpm":127,"wave":[-27.8,-27.3,-25.7,-23.4,-25.2,-25.9,-25.5,-19.1,-18.5,-19.5,-23.8,-23.4,-25.3,-18.6,-16.5,-21.0,-21.9,-18.4,-19.0,-21.7,-21.0,-18.2,-18.4,-20.6,-18.6,-18.7,-19.3,-19.9,-16.0,-18.9,-20.7,-21.6,-16.9,-17.9,-20.6,-19.1,-16.8,-17.2,-18.5,-18.3,-19.8,-21.7,-18.9,-16.9,-13.5,-12.8,-13.0,-12.4,-14.4,-13.0,-13.2,-12.8,-13.9,-13.2,-12.8,-13.6,-13.0,-12.9,-15.6,-14.8,-13.7,-14.0,-13.2,-14.2,-13.5,-13.9,-13.2,-14.3,-13.2,-14.2,-15.4,-19.1,-21.2,-25.3,-14.6,-12.5,-12.9,-13.0,-13.2,-12.7,-13.0,-12.7,-13.5,-12.4,-12.8,-13.6,-15.3,-15.9,-18.2,-18.7,-14.7,-14.8,-14.6,-14.4,-14.7,-15.0,-14.6,-17.9,-19.6,-21.3,-20.4,-20.1,-24.3,-21.4,-19.0,-18.5,-19.1,-19.6,-19.0,-21.5,-21.3,-18.8,-16.6,-16.2,-18.1,-17.1,-16.2,-15.7,-17.7,-17.6,-16.2,-17.7,-17.8,-18.3,-21.6,-20.9,-18.4,-15.4,-14.7,-14.3,-13.1,-13.6,-15.0,-16.0,-12.9,-13.4,-14.2,-13.4,-13.1,-13.2,-15.0,-16.8,-15.3,-13.7,-13.8,-13.2,-12.7,-13.6,-13.3,-12.7,-12.7,-13.8,-13.2,-13.4,-19.4,-20.0,-19.8,-19.7,-12.7,-12.4,-13.4,-12.4,-12.9,-12.7,-12.9,-12.2,-12.8,-12.2,-13.2,-16.8,-19.5,-19.9,-23.6,-13.0,-12.6,-13.0,-12.4,-13.8,-12.6,-12.7,-11.8,-12.8,-12.3,-12.0,-14.0,-17.6,-18.9,-18.5,-20.7,-26.1,-25.0,-48.9],"path":"music/Night Transfer/02 - Borrowed Jacket.mp3"},{"no":"03","title":"Turnstile","cn":"闸机","type":"器乐","lyrics":"","duration":166.96,"bpm":126,"wave":[-19.8,-22.0,-23.2,-22.3,-22.9,-25.0,-22.8,-22.3,-22.7,-22.8,-23.0,-23.7,-21.9,-21.7,-22.7,-26.8,-29.7,-17.3,-14.1,-14.0,-14.1,-13.7,-14.9,-14.2,-13.8,-13.8,-20.0,-29.7,-32.8,-29.9,-29.2,-73.5,-46.2,-29.2,-28.4,-12.8,-13.2,-13.1,-12.9,-14.4,-13.7,-12.9,-12.9,-12.6,-13.5,-14.1,-13.4,-12.6,-13.8,-13.5,-20.5,-28.4,-15.2,-12.7,-12.9,-13.1,-12.9,-14.2,-13.2,-12.9,-12.2,-12.8,-13.5,-13.2,-12.4,-15.0,-21.4,-20.2,-29.7,-28.6,-14.0,-14.5,-12.9,-12.5,-13.5,-13.5,-12.6,-12.7,-14.2,-13.2,-14.0,-13.1,-12.6,-19.3,-21.1,-22.4,-21.8,-14.3,-19.4,-19.2,-18.0,-16.2,-18.4,-18.7,-19.0,-19.5,-21.3,-28.9,-28.9,-29.0,-27.0,-32.9,-29.3,-24.7,-23.0,-13.6,-12.8,-12.9,-12.6,-13.7,-13.8,-12.8,-12.8,-12.6,-12.8,-13.4,-13.7,-12.3,-19.1,-19.8,-24.1,-27.2,-14.4,-12.6,-12.8,-13.0,-12.7,-13.9,-14.3,-13.5,-12.6,-17.1,-18.8,-18.1,-16.9,-17.2,-16.6,-18.6,-23.9,-19.9,-12.1,-12.2,-11.7,-11.7,-12.8,-12.8,-11.8,-11.6,-12.0,-12.5,-13.0,-13.0,-13.0,-18.6,-18.6,-19.4,-35.7,-26.2,-26.1,-24.7,-23.8,-22.6,-22.4,-22.1,-20.8,-19.5,-13.2,-13.0,-12.4,-12.6,-12.3,-12.6,-12.4,-12.1,-13.0,-14.7,-12.9,-12.2,-11.9,-12.3,-13.3,-15.7,-20.0,-17.7,-20.7,-13.3,-13.0,-12.5,-12.5,-13.2,-21.7,-36.4],"path":"music/Night Transfer/03 - Turnstile.mp3"},{"no":"04","title":"Night Transfer","cn":"夜间换乘","type":"英文人声","lyrics":"Night transfer\n\nKeep the change, the machine is broken\nCut through the crowd on the lower floor\nYour name in the glass for a half a second\nThen the map lights up above the door\n\nOne line ends where the next begins\nTwo little notes and I'm back again\nI hear it once, I hear it twice\nI take the long way every night\n\nNight transfer\nRed line to the blue\nNight transfer\nAll roads turn to you\nI get off, I get on\nBy the time the lights come on\nNight transfer\nRed line to the blue\n\nRed line\nBlue\nNight transfer\n\nI used to know the way by heart\nNow I count the doors apart\nOne, two\nRed line to the blue\n\nOne line ends where the next begins\nTwo little notes and I'm back again\nI hear it once, I hear it twice\nI take the long way every night\n\nNight transfer\nRed line to the blue\nNight transfer\nAll roads turn to you\nI get off, I get on\nBy the time the lights come on\nNight transfer\nRed line to the blue\n\nRed line\nBlue\nNight transfer\n\nRed line to the blue\nNight transfer","duration":194.12,"bpm":128,"wave":[-44.8,-22.7,-22.4,-27.6,-28.2,-26.4,-26.2,-27.0,-22.4,-22.5,-22.9,-21.9,-22.0,-21.9,-23.1,-24.2,-19.0,-18.2,-17.8,-17.5,-17.7,-17.7,-17.8,-17.6,-16.8,-16.9,-16.8,-17.6,-18.1,-19.4,-19.2,-17.6,-17.9,-18.1,-19.4,-18.9,-18.9,-18.9,-19.5,-19.5,-19.4,-19.7,-20.5,-22.6,-21.8,-23.1,-17.8,-18.1,-17.8,-18.8,-18.8,-17.5,-18.1,-17.8,-17.7,-17.7,-18.2,-17.5,-17.8,-18.2,-18.0,-17.1,-18.0,-17.5,-17.4,-17.5,-17.2,-17.5,-17.2,-17.0,-18.0,-18.2,-18.1,-17.9,-23.7,-23.7,-17.1,-17.1,-17.4,-17.5,-17.4,-17.6,-17.1,-17.0,-17.6,-17.6,-17.5,-22.9,-24.3,-24.8,-21.0,-17.5,-14.7,-13.8,-13.8,-16.3,-15.9,-14.2,-14.2,-14.7,-15.3,-14.4,-23.5,-25.0,-21.6,-16.9,-12.9,-13.3,-13.3,-12.8,-13.7,-14.1,-13.9,-13.0,-13.5,-13.9,-14.2,-22.6,-18.7,-23.1,-19.3,-19.4,-21.7,-21.3,-13.3,-13.2,-12.9,-13.1,-12.8,-13.2,-13.4,-13.4,-12.9,-13.2,-12.7,-13.2,-13.7,-13.6,-13.5,-12.6,-13.6,-12.7,-13.4,-13.3,-13.1,-13.0,-13.1,-12.4,-13.0,-13.1,-12.5,-12.8,-19.4,-16.6,-11.8,-12.5,-12.3,-12.1,-12.2,-12.1,-12.9,-13.7,-18.9,-19.3,-19.4,-12.2,-11.8,-12.0,-13.1,-17.2,-19.5,-23.4,-13.4,-11.9,-11.4,-11.7,-11.6,-11.4,-11.0,-12.8,-14.4,-17.9,-19.1,-13.6,-11.6,-11.7,-11.4,-14.4,-16.8,-15.2,-52.9,-69.1],"path":"music/Night Transfer/04 - Night Transfer.mp3"},{"no":"05","title":"Under the River","cn":"河底隧道","type":"器乐","lyrics":"","duration":168.0,"bpm":126,"wave":[-15.5,-16.1,-17.5,-16.8,-16.5,-17.3,-17.2,-17.4,-16.4,-17.4,-16.8,-17.0,-16.7,-17.1,-16.9,-17.3,-17.3,-17.0,-18.7,-18.2,-18.0,-16.4,-17.7,-17.0,-17.4,-17.2,-16.5,-16.9,-17.0,-15.7,-16.0,-18.4,-19.3,-19.0,-16.7,-12.8,-12.9,-12.2,-12.6,-12.4,-12.3,-13.4,-13.0,-12.6,-12.7,-13.4,-12.9,-12.6,-12.7,-12.9,-12.4,-12.6,-12.8,-12.6,-13.0,-12.3,-12.6,-13.0,-13.0,-12.9,-13.0,-13.6,-13.6,-12.7,-13.1,-16.1,-20.3,-21.4,-21.0,-15.3,-12.8,-12.9,-13.5,-13.2,-12.9,-13.1,-12.9,-13.1,-13.6,-14.2,-13.8,-14.2,-14.0,-17.2,-17.5,-17.4,-16.1,-17.0,-18.8,-19.7,-17.0,-16.7,-19.7,-20.4,-19.9,-17.0,-18.4,-20.6,-22.7,-18.2,-18.1,-19.5,-20.2,-20.7,-15.8,-13.2,-14.0,-13.3,-13.6,-13.9,-14.6,-13.4,-13.7,-14.1,-14.3,-14.7,-14.4,-15.5,-20.6,-22.4,-21.8,-21.0,-22.8,-30.8,-27.0,-22.4,-22.6,-37.5,-44.6,-29.2,-24.8,-27.3,-33.5,-47.5,-28.8,-30.7,-35.1,-48.1,-66.3,-14.3,-12.4,-12.6,-12.5,-11.8,-12.7,-12.5,-12.7,-12.0,-13.1,-12.0,-12.3,-12.2,-14.4,-18.1,-21.4,-24.5,-15.4,-11.8,-13.1,-12.7,-11.9,-12.4,-12.3,-11.8,-12.6,-12.6,-11.7,-12.5,-12.0,-13.1,-18.9,-18.8,-18.2,-18.2,-13.0,-12.5,-13.1,-13.3,-13.0,-12.4,-13.1,-12.6,-13.1,-13.5,-13.4,-12.8,-12.8,-17.3,-17.8,-18.4,-22.2,-34.5],"path":"music/Night Transfer/05 - Under the River.mp3"},{"no":"06","title":"Window Seat","cn":"靠窗的座位","type":"英文人声","lyrics":"Save me a window seat\n\nI know the laundromat by heart\nThe spinning shirts, the missing R\nThe little shop that sells guitars\nHas left a light on in the dark\n\nYou take the aisle, I'll take the view\nI'll point out things I never knew\nCould look so good at half past two\n\nSave me a window seat\nI wanna watch the city turn\nA hundred thousand kitchens\nWith a little light that burns\nSave me a window seat\nSlide a little closer, please\nI can see the whole wide world\nWith your shoulder next to me\n\nNext to me\nNext to me\n\nA yellow bike against a wall\nSomebody watering a plant\nA couple dancing in a hall\nWe wave at them with both our hands\n\nYou take the aisle, I'll take the view\nI'll point out things I never knew\nCould look so good at half past two\n\nSave me a window seat\nI wanna watch the city turn\nA hundred thousand kitchens\nWith a little light that burns\nSave me a window seat\nSlide a little closer, please\nI can see the whole wide world\nWith your shoulder next to me\n\nNext to me\nNext to me\n\nSave me a window seat\nRight next to me","duration":184.88,"bpm":127,"wave":[-57.2,-40.6,-21.3,-20.2,-22.6,-29.1,-19.1,-19.1,-22.1,-21.1,-17.5,-19.4,-18.4,-18.4,-18.5,-20.6,-18.0,-25.0,-17.4,-17.2,-19.4,-25.1,-17.3,-17.7,-20.8,-23.8,-16.6,-15.4,-17.1,-19.5,-25.1,-32.8,-25.8,-17.3,-16.4,-18.2,-16.1,-16.5,-17.1,-18.4,-16.4,-16.8,-16.5,-17.7,-16.1,-17.4,-17.5,-16.6,-17.4,-17.1,-18.5,-19.4,-20.5,-19.8,-21.4,-19.7,-20.1,-19.7,-21.0,-19.9,-19.5,-18.0,-17.6,-17.8,-18.8,-13.9,-13.5,-13.6,-13.9,-13.3,-13.4,-13.5,-13.7,-13.5,-13.6,-13.3,-13.6,-13.1,-13.6,-17.7,-18.0,-13.8,-14.3,-14.6,-14.7,-13.8,-14.1,-14.1,-14.3,-14.3,-14.2,-14.1,-14.4,-13.4,-14.0,-13.6,-13.7,-13.2,-13.4,-13.7,-13.7,-13.2,-13.3,-13.4,-13.6,-13.3,-15.1,-18.2,-19.5,-20.0,-18.0,-17.8,-17.1,-19.3,-20.0,-20.8,-20.0,-22.1,-24.5,-22.8,-14.4,-13.7,-13.4,-14.0,-13.1,-13.4,-16.0,-15.8,-19.8,-23.7,-23.8,-22.3,-23.1,-23.9,-23.9,-21.1,-22.7,-23.3,-23.2,-20.7,-19.2,-17.6,-18.4,-16.2,-12.8,-12.8,-13.1,-13.2,-12.9,-13.0,-13.6,-13.1,-13.5,-13.1,-13.9,-12.8,-12.8,-14.2,-18.5,-13.9,-12.0,-12.3,-12.3,-12.1,-12.0,-12.2,-12.4,-12.1,-11.8,-12.2,-12.4,-14.6,-15.2,-15.4,-17.7,-21.5,-30.0,-38.8,-47.1,-33.9,-34.0,-42.3,-50.0,-33.2,-34.2,-39.5,-42.3,-34.2,-32.8,-43.2,-45.1,-50.1],"path":"music/Night Transfer/06 - Window Seat.mp3"},{"no":"07","title":"Overhead Lines","cn":"架空线","type":"器乐","lyrics":"","duration":179.0,"bpm":129,"wave":[-17.9,-16.5,-17.0,-16.6,-18.1,-16.6,-17.7,-16.3,-13.2,-16.7,-16.4,-16.3,-17.3,-16.7,-17.0,-16.2,-12.8,-16.7,-16.2,-16.3,-17.9,-16.3,-17.4,-16.9,-12.9,-16.2,-16.2,-15.8,-16.6,-16.1,-17.3,-16.2,-13.2,-16.3,-17.1,-17.3,-18.1,-17.4,-17.7,-17.1,-12.4,-16.3,-17.3,-17.2,-18.7,-17.3,-18.0,-17.8,-13.4,-20.1,-21.2,-21.4,-18.0,-18.7,-19.2,-18.7,-19.1,-18.5,-18.5,-18.4,-18.8,-18.5,-18.2,-18.2,-12.9,-19.2,-18.8,-19.3,-20.6,-19.7,-21.2,-20.7,-12.6,-16.7,-18.6,-17.6,-18.8,-17.0,-18.1,-16.5,-12.3,-18.3,-17.9,-17.5,-18.9,-18.1,-18.7,-17.6,-12.3,-18.1,-17.8,-17.9,-19.0,-17.6,-18.6,-17.2,-12.7,-26.9,-27.9,-26.2,-9.7,-10.2,-10.3,-10.1,-9.5,-10.2,-10.4,-10.6,-11.4,-16.9,-18.4,-17.1,-18.1,-17.0,-17.8,-16.0,-11.3,-17.3,-17.8,-19.0,-20.0,-18.6,-19.0,-18.0,-12.3,-17.9,-18.9,-17.9,-19.8,-18.5,-19.8,-17.5,-12.5,-22.6,-22.7,-23.3,-18.6,-18.5,-18.6,-19.0,-18.7,-18.6,-19.1,-19.2,-18.9,-19.1,-19.0,-17.2,-12.2,-17.6,-18.2,-18.5,-18.9,-17.9,-19.1,-16.8,-12.4,-17.9,-18.1,-17.7,-19.0,-18.1,-19.9,-17.4,-13.8,-18.3,-16.9,-17.0,-20.0,-18.2,-20.2,-17.4,-12.6,-17.4,-18.5,-17.6,-19.3,-17.4,-18.8,-15.9,-12.4,-16.9,-18.5,-18.2,-19.3,-18.8,-19.3,-16.2,-13.3,-17.7,-19.9,-45.0],"path":"music/Night Transfer/07 - Overhead Lines.mp3"},{"no":"08","title":"Six Stops Past Home","cn":"坐过六站","type":"英文人声","lyrics":"Six stops past home\n\nThe sky went blue behind the cranes\nYour head was heavy on my sleeve\nThe driver called our stop by name\nI didn't have the heart to leave\n\nLet the doors slide shut\nLet the morning in\nWe can ride it back again\n\nSix stops past home\nAnd I don't mind\nSomewhere down the line\nWe left the clock behind\nSix stops past home\nThe sun is up\nI could wake you now\nBut I'm in no rush\n\nNo rush\nNo rush\n\nA woman with a paper cup\nIs counting coins against her knee\nYou blink and pull your collar up\nAnd ask how far it's gonna be\n\nLet the doors slide shut\nLet the morning in\nWe can ride it back again\n\nSix stops past home\nAnd I don't mind\nSomewhere down the line\nWe left the clock behind\nSix stops past home\nThe sun is up\nI could wake you now\nBut I'm in no rush\n\nWe can ride it back\nWe can ride it back again\n\nSix stops past home\nYou take my hand\nWe cross the platform\nAnd ride it back again","duration":196.6,"bpm":125,"wave":[-20.2,-19.3,-17.7,-19.2,-18.9,-17.2,-17.0,-20.3,-20.0,-17.9,-16.6,-19.4,-18.6,-17.0,-17.2,-21.4,-17.4,-16.6,-18.3,-18.6,-17.8,-16.7,-17.5,-15.8,-15.3,-16.4,-17.0,-15.6,-16.2,-16.0,-15.7,-15.5,-19.3,-17.5,-13.4,-14.6,-13.7,-13.5,-14.2,-14.1,-13.2,-13.3,-13.3,-13.6,-13.4,-13.4,-14.0,-16.2,-16.1,-13.7,-13.9,-13.7,-13.4,-13.3,-13.6,-13.1,-12.8,-13.3,-15.7,-14.8,-16.4,-17.9,-16.7,-15.5,-16.0,-16.3,-15.6,-15.2,-15.8,-16.9,-15.1,-15.1,-13.7,-14.2,-14.4,-14.8,-13.6,-13.7,-13.5,-14.8,-14.4,-14.5,-14.6,-13.9,-15.2,-15.2,-16.5,-18.7,-19.2,-32.0,-20.7,-17.2,-18.8,-28.5,-19.9,-19.6,-17.7,-21.7,-19.5,-15.1,-13.5,-14.4,-13.6,-13.8,-15.7,-14.4,-13.7,-13.9,-13.3,-14.3,-13.6,-15.3,-17.1,-16.5,-14.1,-14.6,-14.7,-14.3,-14.8,-15.3,-15.0,-13.9,-13.9,-13.5,-16.5,-15.4,-23.2,-26.7,-27.6,-18.4,-18.1,-19.8,-25.2,-16.8,-17.7,-21.5,-19.1,-14.0,-13.9,-13.9,-13.8,-14.5,-15.4,-14.2,-13.9,-13.9,-14.2,-13.5,-16.4,-16.3,-19.0,-23.1,-13.2,-12.8,-13.0,-13.0,-13.3,-13.9,-13.4,-13.1,-13.2,-13.6,-13.4,-15.7,-16.3,-16.3,-15.5,-12.6,-12.7,-13.3,-13.6,-13.9,-13.7,-13.9,-13.8,-13.3,-13.2,-13.3,-16.4,-16.4,-16.3,-16.4,-18.2,-20.9,-21.2,-22.8,-23.7,-25.0,-26.0,-28.7,-33.3,-50.2],"path":"music/Night Transfer/08 - Six Stops Past Home.mp3"}];
+const featured='music/Night Transfer';
+const metadata=new Map(firstRelease.map(t=>[t.path,t]));
+const $=id=>document.getElementById(id), audio=$('audio'),canvas=$('wave'),ctx=canvas.getContext('2d');
+const route=p=>p.split('/').map(encodeURIComponent).join('/');
+const pretty=n=>String(n).padStart(2,'0');
+const clock=t=>Number.isFinite(t)&&t>=0?Math.floor(t/60)+':'+pretty(Math.floor(t%60)):'–:––';
+const albumTitle=dir=>dir==='music'?'单曲':dir.slice(6).replaceAll('/',' · ');
+const onWeb=/^https?:$/.test(location.protocol);
+let albums=new Map(), playlist=[], current=0, controls=[], folder='', artwork='', reportedTime=0;
+const track=()=>playlist[current];
+const say=(msg,ok=false)=>{$('hint').className=ok?'ok':'';$('hint').textContent=msg};
+const interpolate=(value,min,max)=>Math.min(max,Math.max(min,value));
+function buildCatalog(files){
+  const groups=new Map();
+  const clean=files.filter(s=>typeof s==='string').map(s=>s.replace(/^\/+/,'')).filter(s=>s.startsWith('music/')&&!s.split('/').some(x=>!x||x.startsWith('.')));
+  const paths=clean.filter(s=>/\.mp3$/i.test(s)).sort((a,b)=>a.localeCompare(b,'zh-CN',{numeric:true}));
+  for(const path of paths){
+    const dir=path.slice(0,path.lastIndexOf('/'));
+    const name=path.slice(dir.length+1,-4);
+    const title=name.replace(/^\d{1,3}\s*[-.、·]\s*/,'').trim()||name;
+    const group=groups.get(dir)||{songs:[],art:''};
+    group.songs.push({title,path,...metadata.get(path),no:pretty(group.songs.length+1)});
+    groups.set(dir,group);
+  }
+  for(const [dir,group] of groups){
+    group.art=clean.find(s=>s.slice(0,s.lastIndexOf('/'))===dir&&/^cover\.(png|jpe?g|webp)$/i.test(s.slice(dir.length+1)))||'';
+  }
+  return groups;
+}
+function configureUpload(data){
+  if(!/^[A-Za-z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(data.repo||''))return;
+  const ref=typeof data.branch==='string'&&data.branch?data.branch:'main';
+  $('submitLink').href='https://github.com/'+data.repo+'/upload/'+route(ref)+'/music';
+  $('submitLink').hidden=false;
+  $('guide').textContent='每个文件不超过 25 MiB。在 GitHub 提交到 '+ref+' 分支，部署完成后刷新播放器即可。';
+}
+function sync(){
+  if(!track())return;
+  const duration=reportedTime||track().duration, now=audio.currentTime||0;
+  const k=duration?interpolate(now/duration,0,1):0;
+  $('seek').value=Math.round(k*1000);
+  $('seek').setAttribute('aria-valuetext',clock(now)+' / '+clock(duration));
+  $('clock').textContent=clock(now)+' / '+clock(duration);
+  const w=canvas.width,h=canvas.height, wave=track().wave;
+  ctx.clearRect(0,0,w,h);
+  if(!wave){
+    ctx.fillStyle='#345065';ctx.fillRect(0,h*.46,w,h*.08);
+    ctx.fillStyle='#69f7d8';ctx.fillRect(0,h*.46,w*k,h*.08);
+    ctx.fillStyle='#ff704f';ctx.fillRect(k*(w-4),h*.25,4,h*.5);
+    return;
+  }
+  const unit=w/wave.length;
+  wave.forEach((v,i)=>{
+    ctx.fillStyle=i/wave.length<k?'#ff704f':'#79e8d9';
+    const height=interpolate(h*Math.pow(10,(v+6)/33),2,h);
+    ctx.fillRect(i*unit,(h-height)/2,Math.max(1,unit*.66),height);
+  });
+}
+function resize(){canvas.width=Math.round(canvas.clientWidth*(devicePixelRatio||1));canvas.height=Math.round(canvas.clientHeight*(devicePixelRatio||1));sync()}
+function showPlay(){
+  $('play').setAttribute('aria-label',audio.paused?'播放':'暂停');
+  $('icon').setAttribute('d',audio.paused?'M6 3v18l15-9z':'M5 4h5v16H5zm9 0h5v16h-5z');
+  if(controls[current])controls[current].setAttribute('aria-label',(audio.paused?'播放 ':'暂停 ')+track().title);
+}
+function drawAlbum(dir){
+  folder=dir;
+  playlist=albums.get(dir).songs;
+  artwork=albums.get(dir).art;
+  $('albums').value=dir;
+  const original=dir===featured;
+  $('artwork').hidden=!artwork;
+  $('defaultArt').hidden=!!artwork;
+  if(artwork){
+    $('artwork').alt=albumTitle(dir)+' 封面';
+    $('artwork').src=route(artwork);
+  }
+  $('title').textContent=original?'NIGHT TRANSFER':albumTitle(dir);
+  $('sub').textContent=original?'FUTURE HOUSE　/　夜间换乘':dir==='music'?'SINGLES':'ALBUM';
+  const parts=[playlist.length+' 首'];
+  if(playlist.every(s=>s.duration)){
+    const sec=Math.round(playlist.reduce((v,s)=>v+s.duration,0));
+    parts.push(Math.floor(sec/60)+' 分 '+pretty(sec%60)+' 秒');
+  }
+  if(playlist.every(s=>s.bpm)){
+    const bpms=playlist.map(s=>s.bpm);
+    parts.push([...new Set([Math.min(...bpms),Math.max(...bpms)])].join('–')+' BPM');
+  }
+  $('details').replaceChildren();
+  parts.forEach((s,i)=>{if(i)$('details').append(document.createElement('i'));$('details').append(s)});
+  $('caption').textContent=original?'红线换蓝线，两声铃响，一夜过去。':'夜间电台 · NIGHT RADIO';
+  $('credits').textContent=original?'ACE Music V1 Flash':'';
+  $('list').replaceChildren();
+  controls=playlist.map((t,i)=>{
+    const b=document.createElement('button');
+    b.className='song';
+    b.setAttribute('aria-label','播放 '+t.title);
+    b.innerHTML='<span class="no"></span><i class="station"></i><span class="songname"></span><span class="bpm"></span><span class="time"></span>';
+    b.querySelector('.no').textContent=t.no;
+    b.querySelector('.songname').textContent=t.title;
+    if(t.cn){
+      const sub=document.createElement('span');sub.className='cn';sub.textContent=t.cn+' · '+t.type;
+      b.querySelector('.songname').append(sub);
+    }
+    b.querySelector('.bpm').textContent=t.bpm?t.bpm+' BPM':'';
+    b.querySelector('.time').textContent=t.duration?clock(t.duration):'▷';
+    b.onclick=()=>i===current?toggle():select(i,true);
+    $('list').append(b);return b;
+  });
+}
+function select(i,start){
+  if(!playlist.length)return;
+  current=(i+playlist.length)%playlist.length;
+  const t=track();
+  reportedTime=0;
+  $('name').textContent=t.title;
+  $('info').textContent=[t.no,t.cn||albumTitle(folder),t.bpm?t.bpm+' BPM':''].filter(Boolean).join(' · ');
+  $('lyric').hidden=!t.lyrics;
+  $('song').textContent=t.title;
+  $('text').textContent=t.lyrics||'';
+  $('share').hidden=!onWeb;
+  say('');
+  controls.forEach((b,j)=>{
+    b.setAttribute('aria-current',j===current?'true':'false');
+    b.setAttribute('aria-label','播放 '+playlist[j].title);
+  });
+  document.title=t.title+' · 夜间电台';
+  audio.src=route(t.path);
+  if('mediaSession' in navigator && typeof MediaMetadata!=='undefined'){
+    navigator.mediaSession.metadata=new MediaMetadata({title:t.title,album:albumTitle(folder),artwork:artwork?[{src:route(artwork)}]:[]});
+  }
+  if(start)go();
+  sync();showPlay();
+}
+function songURL(){
+  const u=new URL(location.href);
+  u.search='';u.hash='song='+encodeURIComponent(track().path);return u.href;
+}
+async function go(){
+  if(!track())return;
+  say('');
+  if(onWeb){try{history.replaceState(null,'',songURL())}catch{}}
+  try{await audio.play()}catch(e){if(e.name!=='AbortError')say('这首歌暂时无法播放，请稍后重试。')}
+}
+function toggle(){if(audio.paused)go();else audio.pause()}
+function openRoute(){
+  const wanted=new URLSearchParams(location.hash.slice(1)).get('song');
+  for(const [dir,g] of albums){
+    const i=g.songs.findIndex(s=>s.path===wanted);
+    if(i!==-1){drawAlbum(dir);select(i,false);return}
+  }
+  if(!track()){
+    drawAlbum(albums.has(featured)?featured:albums.keys().next().value);
+    select(0,false);
+    if(wanted)say('这首歌已不在曲库中，请选择其他歌曲。');
+  }
+  if(location.hash==='#publish'&&!$('publish').open)$('publish').showModal();
+}
+$('artwork').onerror=()=>{$('artwork').hidden=true;$('defaultArt').hidden=false};
+audio.onended=()=>{if(current+1<playlist.length)select(current+1,true);else showPlay()};
+audio.ontimeupdate=sync;
+audio.onloadedmetadata=()=>{
+  if(!track()||!Number.isFinite(audio.duration))return;
+  reportedTime=audio.duration;
+  if(!track().duration)controls[current].querySelector('.time').textContent=clock(reportedTime);
+  sync();
+};
+audio.onplay=showPlay;audio.onpause=showPlay;
+audio.onerror=()=>say('音频载入失败，请检查网络后重试。');
+$('play').onclick=toggle;
+$('prev').onclick=()=>select(current-1,true);
+$('next').onclick=()=>select(current+1,true);
+$('seek').oninput=e=>{
+  const len=reportedTime||track()?.duration;
+  if(!len)return;
+  const val=e.target.value*len/1000;
+  if(audio.readyState===0){audio.preload='metadata';audio.load()}
+  audio.currentTime=val;
+  sync();
+};
+$('albums').onchange=e=>{drawAlbum(e.target.value);select(0,false);if(onWeb)history.replaceState(null,'',songURL())};
+$('lyric').onclick=()=>$('dialog').showModal();
+$('close').onclick=()=>$('dialog').close();
+$('dismiss').onclick=()=>$('publish').close();
+$('publish').onclose=()=>{if(onWeb&&location.hash==='#publish')history.replaceState(null,'',location.pathname)};
+$('share').onclick=async()=>{
+  const url=songURL();
+  try{
+    if(navigator.share){await navigator.share({title:document.title,url});return}
+    await navigator.clipboard.writeText(url);say('已复制这首歌的链接。',true);
+  }catch(e){
+    if(e.name==='AbortError')return;
+    say('长按或复制下方链接。',true);
+    const box=document.createElement('input');box.readOnly=true;box.value=url;$('hint').append(box);box.select();
+  }
+};
+window.onresize=resize;
+window.onhashchange=()=>{if(albums.size)openRoute()};
+async function init(){
+  let files=[...firstRelease.map(t=>t.path),featured+'/cover.png'];
+  let fallback=false;
+  if(onWeb){
+    try{
+      const response=await fetch('library.json',{cache:'no-cache'});
+      if(!response.ok)throw Error('catalog');
+      const data=await response.json();
+      if(!Array.isArray(data.files))throw Error('files');
+      configureUpload(data);files=data.files;
+    }catch{fallback=true}
+  }
+  albums=buildCatalog(files);
+  if(!albums.size){say('暂时没有可播放的歌曲。');$('play').disabled=true;return}
+  for(const dir of albums.keys())$('albums').append(new Option(albumTitle(dir),dir));
+  $('picker').hidden=albums.size<2;$('edition').hidden=albums.size>1;
+  openRoute();resize();
+  if(fallback)say('暂时无法取得新曲目，正在显示首张专辑。');
+}
+init();
+
+</script>
+</html>
