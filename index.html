@@ -240,6 +240,8 @@ function drawCollection(){
     const art=node('div','jacket','');
     if(g.art){
       const img=document.createElement('img');
+      img.loading=$('covers').childElementCount<2?'eager':'lazy';
+      img.decoding='async';
       img.alt='';img.src=route(g.art);img.onerror=()=>img.remove();art.append(img);
     }
     art.append(node('span','openIcon','↗'));
